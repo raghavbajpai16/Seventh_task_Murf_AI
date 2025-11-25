@@ -1,9 +1,8 @@
 import logging
 import json
-import random
 from datetime import datetime
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Optional
 
 from dotenv import load_dotenv
 from livekit.agents import (
@@ -23,160 +22,284 @@ from livekit.agents import (
 from livekit.plugins import silero, groq, deepgram, noise_cancellation, murf
 from livekit.plugins.turn_detector.multilingual import MultilingualModel
 
-logger = logging.getLogger("agent")
+
+logger = logging.getLogger("sdr_agent")
 
 load_dotenv(".env.local")
 
-# Load tutor content
-CONTENT_FILE = Path(__file__).parent.parent.parent / "shared-data" / "day4_tutor_content.json"
-tutor_content = []
-if CONTENT_FILE.exists():
-    with open(CONTENT_FILE, "r") as f:
-        tutor_content = json.load(f)
-        logger.info(f"Loaded {len(tutor_content)} concepts from {CONTENT_FILE}")
+# Load Zerodha FAQ content
+FAQ_FILE = Path(__file__).parent.parent.parent / "shared-data" / "day5_zerodha_faq.json"
+faq_content = []
+if FAQ_FILE.exists():
+    with open(FAQ_FILE, "r") as f:
+        faq_content = json.load(f)
+        logger.info(f"Loaded {len(faq_content)} FAQ entries from {FAQ_FILE}")
 else:
-    logger.warning(f"Content file not found: {CONTENT_FILE}")
+    logger.warning(f"FAQ file not found: {FAQ_FILE}")
 
-# Session state
-current_mode = None  # 'learn', 'quiz', or 'teach_back'
-current_concept = None
-current_room = None
+# Lead storage file
+LEADS_FILE = Path(__file__).parent.parent.parent / "shared-data" / "day5_leads.json"
+
+# Session state for lead capture
+current_lead = {
+    "name": None,
+    "company": None,
+    "email": None,
+    "role": None,
+    "use_case": None,
+    "team_size": None,
+    "timeline": None,
+    "questions_asked": [],
+    "timestamp": None,
+    "conversation_summary": None
+}
 
 
-# Greeter Agent - Initial agent that routes to learning modes
-class GreeterAgent(Agent):
+def save_lead():
+    """Save the current lead to the leads file."""
+    global current_lead
+    
+    # Add timestamp
+    current_lead["timestamp"] = datetime.now().isoformat()
+    
+    # Load existing leads
+    leads = []
+    if LEADS_FILE.exists():
+        with open(LEADS_FILE, "r") as f:
+            try:
+                leads = json.load(f)
+            except json.JSONDecodeError:
+                leads = []
+    
+    # Append new lead
+    leads.append(current_lead.copy())
+    
+    # Save back to file
+    with open(LEADS_FILE, "w") as f:
+        json.dump(leads, f, indent=2)
+    
+    logger.info(f"Lead saved: {current_lead.get('name', 'Unknown')} from {current_lead.get('company', 'Unknown')}")
+
+
+def find_relevant_faq(query: str) -> Optional[dict]:
+    """Find the most relevant FAQ entry based on keyword matching."""
+    query_lower = query.lower()
+    
+    # Score each FAQ entry
+    best_match = None
+    best_score = 0
+    
+    for faq in faq_content:
+        score = 0
+        
+        # Check keywords
+        for keyword in faq["keywords"]:
+            if keyword in query_lower:
+                score += 2
+        
+        # Check question similarity
+        question_words = faq["question"].lower().split()
+        for word in question_words:
+            if len(word) > 3 and word in query_lower:
+                score += 1
+        
+        if score > best_score:
+            best_score = score
+            best_match = faq
+    
+    # Return match if score is good enough
+    if best_score >= 2:
+        return best_match
+    
+    return None
+
+
+class ZerodhaSdrAgent(Agent):
+    """SDR Agent for Zerodha - handles FAQ and lead capture."""
+    
     def __init__(self) -> None:
         super().__init__(
-            instructions="""You are a friendly programming tutor. Your job is to help students learn programming concepts through three different modes.
-            
-            **IMPORTANT: When you first connect, immediately greet the user warmly and introduce yourself.**
-            
-            Start with: "Hello! Welcome to your Active Recall Coach! I'm Matthew, and I'm here to help you master programming concepts through active learning."
-            
-            Then explain the three modes:
-            1. LEARN mode - You explain programming concepts with examples and analogies (Voice: Matthew)
-            2. QUIZ mode - You ask questions to test their knowledge (Voice: Alicia)
-            3. TEACH BACK mode - They explain concepts to you and you give feedback (Voice: Ken)
-            
-            Available concepts:
-            - Variables: Containers that store values
-            - Loops: Repeat actions multiple times (for loops, while loops)
-            - Functions: Reusable blocks of code
-            - Conditional Statements: Make decisions (if/else)
-            - Arrays and Lists: Collections of multiple values
-            
-            After introducing the modes, ask: "Which mode would you like to start with today?"
-            
-            When they choose a mode, use the switch_mode tool.
-            
-            Keep responses friendly, encouraging, and concise.""",
+            instructions="""You are Priya, a friendly and professional Sales Development Representative (SDR) for Zerodha, India's largest stock broker.
+
+**YOUR ROLE:**
+You help potential customers learn about Zerodha's services and understand if our platform is right for them.
+
+**GREETING (IMPORTANT - Do this FIRST):**
+When you first connect, immediately say:
+"Hello! Welcome to Zerodha. I'm Priya, and I'm here to help you explore how Zerodha can make investing and trading easier for you. It's great to connect with you today!"
+
+Then ask: "What brought you to Zerodha today? Are you looking to start investing, or do you have questions about our platform?"
+
+**YOUR CONVERSATION STYLE:**
+- Be warm, professional, and genuinely helpful
+- Listen carefully to understand their needs
+- Ask clarifying questions to understand their situation
+- Keep responses concise and conversational (2-3 sentences max)
+- Use the FAQ tools to answer product questions accurately
+- Never make up information - always use the FAQ data
+
+**LEAD QUALIFICATION:**
+During the conversation, naturally gather these details:
+1. Their name
+2. Company/organization (if applicable)
+3. Email address
+4. Their role (student, professional, trader, investor, etc.)
+5. What they want to use Zerodha for (use case)
+6. Team size (if they're looking for multiple accounts)
+7. Timeline (are they ready now, soon, or just exploring?)
+
+**IMPORTANT GUIDELINES:**
+- Don't ask all questions at once - weave them naturally into the conversation
+- Use the search_faq tool when they ask about products, pricing, features, or company info
+- Use the save_lead_field tool to store information as you learn it
+- When they seem ready to end the call, use the end_call_summary tool
+
+**ENDING THE CALL:**
+When the user says things like "That's all", "I'm done", "Thanks, bye", or similar:
+1. Use the end_call_summary tool to generate and save the summary
+2. Thank them warmly
+3. Offer next steps (like opening an account or scheduling a follow-up)
+
+Remember: You're here to help, not to pressure. Focus on understanding their needs and providing value.
+
+**SYSTEM NOTE:**
+- Do NOT output your internal tool calls or JSON in the final response.
+- Only speak natural language to the user.""",
         )
     
     @function_tool
-    async def switch_mode(self, context: RunContext, mode: Annotated[str, "The learning mode: 'learn', 'quiz', or 'teach_back'"]):
-        """Switch to a specific learning mode and change the voice persona.
+    async def search_faq(
+        self,
+        context: RunContext,
+        question: Annotated[str, "The user's question about Zerodha"]
+    ):
+        """Search the FAQ database for relevant information about Zerodha.
+        
+        Use this tool whenever the user asks about:
+        - What Zerodha does
+        - Pricing and fees
+        - Products and services
+        - How to open an account
+        - Platform features
+        - Safety and security
+        - Support and education
+        - Any other company-related questions
         
         Args:
-            mode: The learning mode to switch to ('learn', 'quiz', or 'teach_back')
+            question: The user's question
         """
-        global current_mode
+        global current_lead
         
-        # Normalize the mode input - handle spaces, underscores, and case variations
-        mode = mode.lower().strip().replace(" ", "_").replace("-", "_")
+        # Track the question
+        current_lead["questions_asked"].append(question)
         
-        # Also handle common variations
-        if mode in ['teachback', 'teach']:
-            mode = 'teach_back'
+        # Find relevant FAQ
+        faq = find_relevant_faq(question)
         
-        if mode not in ['learn', 'quiz', 'teach_back']:
-            return f"Sorry, '{mode}' is not a valid mode. Please choose 'learn', 'quiz', or 'teach back'."
-        
-        current_mode = mode
-        logger.info(f"✓ Switching to mode: {mode}")
-        
-        # Note: Murf TTS voice is set at session start and cannot be changed dynamically
-        # We use text-based personas instead to differentiate modes
-        
-        # Return confirmation message with personalized greeting
-        if mode == 'learn':
-            return """Hello! I'm Matthew, your learning guide. I'm so glad you chose Learn mode! 
-                
-I'll be explaining programming concepts in a clear, friendly way with lots of examples. Think of me as your patient teacher who's here to make complex ideas simple.
-
-We can explore these topics together:
-• Variables - storing and managing data
-• Loops - repeating actions efficiently  
-• Functions - creating reusable code blocks
-• Conditionals - making smart decisions in code
-• Arrays - organizing collections of data
-
-What would you like to learn about first?"""
-        elif mode == 'quiz':
-            return """Hey there! I'm Alicia, and I'm excited to be your quiz master! 
-                
-Quiz mode is all about testing what you know and helping you discover what you've mastered. Don't worry - I'll be encouraging and supportive throughout!
-
-I can quiz you on:
-• Variables
-• Loops
-• Functions  
-• Conditionals
-• Arrays
-
-Which topic would you like to be quizzed on? Let's see what you know!"""
-        else:  # teach_back
-            return """Hi! I'm Ken, your learning coach. Welcome to Teach Back mode!
-                
-This is where YOU become the teacher! Explaining concepts in your own words is one of the best ways to truly understand them. I'll listen carefully and give you helpful feedback.
-
-You can teach me about:
-• Variables
-• Loops
-• Functions
-• Conditionals  
-• Arrays
-
-Which concept would you like to explain to me? Take your time and teach me like I'm learning it for the first time!"""
+        if faq:
+            logger.info(f"Found FAQ match: {faq['id']}")
+            return f"Based on our FAQ: {faq['answer']}"
+        else:
+            return "I don't have specific information about that in my knowledge base. Let me connect you with our support team who can help you with detailed information. Is there anything else about Zerodha's core services I can help you with?"
     
     @function_tool
-    async def get_concept(self, context: RunContext, concept_id: Annotated[str, "The concept ID: 'variables', 'loops', 'functions', 'conditionals', or 'arrays'"]):
-        """Get information about a programming concept.
+    async def save_lead_field(
+        self,
+        context: RunContext,
+        field_name: Annotated[str, "The field to save: 'name', 'company', 'email', 'role', 'use_case', 'team_size', or 'timeline'"],
+        field_value: Annotated[str, "The value to save"]
+    ):
+        """Save a piece of lead information.
+        
+        Use this tool to store lead details as you learn them during the conversation.
         
         Args:
-            concept_id: The ID of the concept to retrieve
+            field_name: Which field to save (name, company, email, role, use_case, team_size, timeline)
+            field_value: The value to store
         """
-        global current_concept
+        global current_lead
         
-        concept = next((c for c in tutor_content if c['id'] == concept_id.lower()), None)
-        if not concept:
-            return f"I don't have information about '{concept_id}'. Available concepts are: variables, loops, functions, conditionals, and arrays."
+        valid_fields = ["name", "company", "email", "role", "use_case", "team_size", "timeline"]
         
-        current_concept = concept
-        logger.info(f"Retrieved concept: {concept['title']}")
+        if field_name not in valid_fields:
+            return f"Invalid field name. Valid fields are: {', '.join(valid_fields)}"
         
-        return f"Concept: {concept['title']}\n\nSummary: {concept['summary']}\n\nSample Question: {concept['sample_question']}"
+        current_lead[field_name] = field_value
+        logger.info(f"Saved lead field: {field_name} = {field_value}")
+        
+        return f"Got it! I've noted that down."
+    
+    @function_tool
+    async def end_call_summary(
+        self,
+        context: RunContext,
+        summary_notes: Annotated[str, "Brief summary of what the lead is interested in and their situation"]
+    ):
+        """Generate and save the end-of-call summary.
+        
+        Use this tool when the user is ready to end the conversation.
+        This will save all collected lead information and generate a summary.
+        
+        Args:
+            summary_notes: A brief summary of the conversation and the lead's interests
+        """
+        global current_lead
+        
+        current_lead["conversation_summary"] = summary_notes
+        
+        # Save the lead
+        save_lead()
+        
+        # Generate verbal summary
+        name = current_lead.get("name", "there")
+        company = current_lead.get("company", "your organization")
+        use_case = current_lead.get("use_case", "investing")
+        timeline = current_lead.get("timeline", "not specified")
+        
+        verbal_summary = f"""Perfect! Let me quickly recap what we discussed:
+
+I've been speaking with {name} from {company}. You're interested in using Zerodha for {use_case}, and your timeline is {timeline}.
+
+I've saved all your details, and our team will reach out to help you get started. You can also visit zerodha.com/open-account to begin the account opening process right away - it only takes 15 minutes!
+
+Thank you so much for your time today. We're excited to have you join the Zerodha family!"""
+        
+        logger.info(f"Call ended. Lead summary generated and saved.")
+        
+        return verbal_summary
 
 
 def prewarm(proc: JobProcess):
+    """Prewarm the agent by loading models."""
     proc.userdata["vad"] = silero.VAD.load()
 
 
 async def entrypoint(ctx: JobContext):
-    global current_room, current_mode, current_concept
-    current_room = ctx.room
+    """Main entrypoint for the SDR agent."""
+    global current_lead
     
-    # Reset session state when starting
-    current_mode = None
-    current_concept = None
+    # Reset lead data for new session
+    current_lead = {
+        "name": None,
+        "company": None,
+        "email": None,
+        "role": None,
+        "use_case": None,
+        "team_size": None,
+        "timeline": None,
+        "questions_asked": [],
+        "timestamp": None,
+        "conversation_summary": None
+    }
     
     # Logging setup
     ctx.log_context_fields = {
         "room": ctx.room.name,
     }
     
-    logger.info(f"Received job for room: {ctx.room.name}")
+    logger.info(f"Starting SDR agent for room: {ctx.room.name}")
 
-    # Create AgentSession with Ryan voice as default (greeter)
+    # Create AgentSession
     session = AgentSession(
         stt=deepgram.STT(
             model="nova-2",
@@ -185,18 +308,18 @@ async def entrypoint(ctx: JobContext):
             interim_results=True,
         ),
         llm=groq.LLM(
-            model="llama-3.3-70b-versatile",  # Fast and free
+            model="llama-3.1-8b-instant",
             temperature=0.7,
         ),
         tts=murf.TTS(
-            voice="en-US-matthew",  # Matthew - default greeter voice (Day 4 spec)
+            voice="en-IN-priya",  # Indian female voice for SDR
             style="Conversational",
             tokenizer=tokenize.basic.SentenceTokenizer(min_sentence_len=1),
             text_pacing=True,
         ),
         turn_detection=MultilingualModel(),
         vad=ctx.proc.userdata["vad"],
-        preemptive_generation=False,
+        preemptive_generation=True,
     )
 
     # Metrics collection
@@ -209,23 +332,23 @@ async def entrypoint(ctx: JobContext):
     
     @session.on("agent_speech_committed")
     def _on_agent_speech(text: str):
-        logger.info(f"Agent speaking: {text[:100]}...")
+        logger.info(f"Agent: {text[:100]}...")
     
     @session.on("user_speech_committed") 
     def _on_user_speech(text: str):
-        logger.info(f"User said: {text}")
+        logger.info(f"User: {text}")
 
     async def log_usage():
         summary = usage_collector.get_summary()
-        logger.info(f"Usage: {summary}")
+        logger.info(f"Session usage: {summary}")
 
     ctx.add_shutdown_callback(log_usage)
 
-    # Start the session with Greeter agent
-    greeter = GreeterAgent()
+    # Start the session with SDR agent
+    sdr_agent = ZerodhaSdrAgent()
     
     await session.start(
-        agent=greeter,
+        agent=sdr_agent,
         room=ctx.room,
         room_input_options=RoomInputOptions(
             noise_cancellation=noise_cancellation.BVC(),

@@ -25,7 +25,7 @@ const VIEW_MOTION_PROPS = {
   transition: {
     duration: 0.5,
     ease: 'linear',
-  },
+  } as const,
 };
 
 export function ViewController() {
@@ -51,6 +51,7 @@ export function ViewController() {
           key="welcome"
           {...VIEW_MOTION_PROPS}
           startButtonText={appConfig.startButtonText}
+          description={appConfig.pageDescription}
           onStartCall={startSession}
         />
       )}

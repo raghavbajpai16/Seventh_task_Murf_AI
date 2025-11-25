@@ -20,9 +20,9 @@ export interface AppConfig {
 }
 
 export const APP_CONFIG_DEFAULTS: AppConfig = {
-  companyName: 'Teach-the-Tutor',
-  pageTitle: 'Active Recall Coach',
-  pageDescription: 'Learn, Quiz, and Teach Back with your AI Tutor',
+  companyName: 'Zerodha',
+  pageTitle: 'Zerodha SDR Agent',
+  pageDescription: 'Talk to Priya, your personal Sales Development Representative',
 
   supportsChatInput: true,
   supportsVideoInput: false,
@@ -30,10 +30,10 @@ export const APP_CONFIG_DEFAULTS: AppConfig = {
   isPreConnectBufferEnabled: true,
 
   logo: '/lk-logo.svg',
-  accent: '#6366f1', // Indigo-500
+  accent: '#387ed1', // Zerodha Blue
   logoDark: '/lk-logo-dark.svg',
-  accentDark: '#818cf8', // Indigo-400
-  startButtonText: 'Start Learning Session',
+  accentDark: '#387ed1', // Zerodha Blue
+  startButtonText: 'Connect with Priya',
 
   // for LiveKit Cloud Sandbox
   sandboxId: undefined,
