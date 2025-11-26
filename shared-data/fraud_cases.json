@@ -1,0 +1,30 @@
+[
+  {
+    "userName": "raghav_bajpai",
+    "securityIdentifier": "12345",
+    "cardEnding": "4242",
+    "caseStatus": "confirmed_fraud",
+    "transactionName": "Laxmi Chit Funds",
+    "transactionTime": "2023-10-27 14:30:00",
+    "transactionAmount": "1,200 Rupees",
+    "transactionCategory": "e-commerce",
+    "transactionSource": "alibaba.com",
+    "securityQuestion": "What is the name of your first pet?",
+    "securityAnswer": "Tiger",
+    "notes": "User denied transaction - Card blocked"
+  },
+  {
+    "userName": "jane_smith",
+    "securityIdentifier": "67890",
+    "cardEnding": "1234",
+    "caseStatus": "pending_review",
+    "transactionName": "XYZ Electronics",
+    "transactionTime": "2023-10-28 09:15:00",
+    "transactionAmount": "$500.00",
+    "transactionCategory": "retail",
+    "transactionSource": "amazon.com",
+    "securityQuestion": "What is your mother's maiden name?",
+    "securityAnswer": "Johnson",
+    "notes": ""
+  }
+]

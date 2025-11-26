@@ -20,9 +20,9 @@ export interface AppConfig {
 }
 
 export const APP_CONFIG_DEFAULTS: AppConfig = {
-  companyName: 'Zerodha',
-  pageTitle: 'Zerodha SDR Agent',
-  pageDescription: 'Talk to Priya, your personal Sales Development Representative',
+  companyName: 'Bank of India',
+  pageTitle: 'Fraud Alert Voice Agent',
+  pageDescription: 'Verify suspicious transactions with our automated fraud specialist.',
 
   supportsChatInput: true,
   supportsVideoInput: false,
@@ -30,10 +30,10 @@ export const APP_CONFIG_DEFAULTS: AppConfig = {
   isPreConnectBufferEnabled: true,
 
   logo: '/lk-logo.svg',
-  accent: '#387ed1', // Zerodha Blue
+  accent: '#F26522', // Bank of India Orange
   logoDark: '/lk-logo-dark.svg',
-  accentDark: '#387ed1', // Zerodha Blue
-  startButtonText: 'Connect with Priya',
+  accentDark: '#F26522', // Bank of India Orange
+  startButtonText: 'Connect to Fraud Dept',
 
   // for LiveKit Cloud Sandbox
   sandboxId: undefined,
