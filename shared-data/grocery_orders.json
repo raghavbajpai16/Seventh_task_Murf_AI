@@ -1,0 +1,133 @@
+[
+  {
+    "order_id": "ORD-1764257286",
+    "timestamp": "2025-11-27T20:58:06.041660",
+    "status": "received",
+    "items": [
+      {
+        "id": "item_004",
+        "name": "Milk (2%)",
+        "quantity": 2,
+        "price": 3.0,
+        "subtotal": 6.0
+      },
+      {
+        "id": "item_001",
+        "name": "Whole Wheat Bread",
+        "quantity": 1,
+        "price": 2.5,
+        "subtotal": 2.5
+      },
+      {
+        "id": "item_002",
+        "name": "Organic Peanut Butter",
+        "quantity": 1,
+        "price": 4.99,
+        "subtotal": 4.99
+      }
+    ],
+    "total_amount": 13.49
+  },
+  {
+    "order_id": "ORD-1764261867",
+    "timestamp": "2025-11-27T22:14:27.966548",
+    "status": "received",
+    "items": [
+      {
+        "id": "item_001",
+        "name": "Whole Wheat Bread",
+        "quantity": 1,
+        "price": 2.5,
+        "subtotal": 2.5
+      },
+      {
+        "id": "item_002",
+        "name": "Organic Peanut Butter",
+        "quantity": 1,
+        "price": 4.99,
+        "subtotal": 4.99
+      }
+    ],
+    "total_amount": 7.49
+  },
+  {
+    "order_id": "ORD-1764327700",
+    "timestamp": "2025-11-28T16:31:40.110947",
+    "status": "received",
+    "items": [
+      {
+        "id": "item_004",
+        "name": "Milk (2%)",
+        "quantity": 1,
+        "price": 3.0,
+        "subtotal": 3.0
+      },
+      {
+        "id": "item_005",
+        "name": "Large Eggs",
+        "quantity": 12,
+        "price": 2.75,
+        "subtotal": 33.0
+      }
+    ],
+    "total_amount": 36.0
+  },
+  {
+    "order_id": "ORD-1764328172",
+    "timestamp": "2025-11-28T16:39:32.393972",
+    "status": "received",
+    "items": [
+      {
+        "id": "item_004",
+        "name": "Milk (2%)",
+        "quantity": 1,
+        "price": 3.0,
+        "subtotal": 3.0
+      },
+      {
+        "id": "item_001",
+        "name": "Whole Wheat Bread",
+        "quantity": 1,
+        "price": 2.5,
+        "subtotal": 2.5
+      },
+      {
+        "id": "item_002",
+        "name": "Organic Peanut Butter",
+        "quantity": 1,
+        "price": 4.99,
+        "subtotal": 4.99
+      }
+    ],
+    "total_amount": 10.49
+  },
+  {
+    "order_id": "ORD-1764328244",
+    "timestamp": "2025-11-28T16:40:44.823583",
+    "status": "received",
+    "items": [
+      {
+        "id": "item_004",
+        "name": "Milk (2%)",
+        "quantity": 1,
+        "price": 3.0,
+        "subtotal": 3.0
+      },
+      {
+        "id": "item_001",
+        "name": "Whole Wheat Bread",
+        "quantity": 1,
+        "price": 2.5,
+        "subtotal": 2.5
+      },
+      {
+        "id": "item_002",
+        "name": "Organic Peanut Butter",
+        "quantity": 1,
+        "price": 4.99,
+        "subtotal": 4.99
+      }
+    ],
+    "total_amount": 10.49
+  }
+]

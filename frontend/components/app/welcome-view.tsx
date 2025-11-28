@@ -31,31 +31,49 @@ export const WelcomeView = ({
   ref,
 }: React.ComponentProps<'div'> & WelcomeViewProps) => {
   return (
-    <div ref={ref}>
-      <section className="bg-background flex flex-col items-center justify-center text-center">
-        <WelcomeImage />
+    <div ref={ref} className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-green-50 to-emerald-100 dark:from-green-950 dark:to-emerald-900">
+      {/* Decorative Background Elements */}
+      <div className="absolute -top-20 -left-20 h-64 w-64 rounded-full bg-green-300/30 blur-3xl filter dark:bg-green-700/20" />
+      <div className="absolute -bottom-20 -right-20 h-80 w-80 rounded-full bg-emerald-300/30 blur-3xl filter dark:bg-emerald-700/20" />
 
-        <p className="text-foreground max-w-prose pt-1 leading-6 font-medium">
-          {description || 'Chat live with your voice AI agent'}
+      <section className="z-10 flex flex-col items-center justify-center text-center p-8 backdrop-blur-sm rounded-2xl border border-white/20 bg-white/30 shadow-xl dark:bg-black/30 dark:border-white/10">
+        <div className="mb-6 rounded-full bg-gradient-to-tr from-green-400 to-emerald-500 p-4 shadow-lg text-white">
+          <svg
+            width="48"
+            height="48"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="9" cy="21" r="1" />
+            <circle cx="20" cy="21" r="1" />
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+          </svg>
+        </div>
+
+        <h1 className="text-4xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-5xl mb-2">
+          FreshPick
+        </h1>
+        <p className="text-lg text-gray-600 dark:text-gray-300 max-w-md mb-8">
+          {description || 'Your personal grocery shopping assistant.'}
         </p>
 
-        <Button variant="primary" size="lg" onClick={onStartCall} className="mt-6 w-64 font-mono">
+        <Button
+          variant="primary"
+          size="lg"
+          onClick={onStartCall}
+          className="w-full sm:w-auto px-8 py-6 text-lg font-semibold shadow-lg transition-transform hover:scale-105 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 border-none"
+        >
           {startButtonText}
         </Button>
       </section>
 
       <div className="fixed bottom-5 left-0 flex w-full items-center justify-center">
-        <p className="text-muted-foreground max-w-prose pt-1 text-xs leading-5 font-normal text-pretty md:text-sm">
-          Need help getting set up? Check out the{' '}
-          <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href="https://docs.livekit.io/agents/start/voice-ai/"
-            className="underline"
-          >
-            Voice AI quickstart
-          </a>
-          .
+        <p className="text-gray-500 dark:text-gray-400 text-sm">
+          Powered by LiveKit & Murf AI
         </p>
       </div>
     </div>

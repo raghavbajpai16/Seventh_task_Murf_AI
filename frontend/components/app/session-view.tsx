@@ -15,6 +15,7 @@ import { useConnectionTimeout } from '@/hooks/useConnectionTimout';
 import { useDebugMode } from '@/hooks/useDebug';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '../livekit/scroll-area/scroll-area';
+import { CartDisplay } from '@/components/app/cart-display';
 
 const MotionBottom = motion.create('div');
 
@@ -92,6 +93,9 @@ export const SessionView = ({
 
   return (
     <section className="bg-background relative z-10 h-full w-full overflow-hidden" {...props}>
+      {/* Cart Display Overlay */}
+      <CartDisplay />
+
       {/* Chat Transcript */}
       <div
         className={cn(

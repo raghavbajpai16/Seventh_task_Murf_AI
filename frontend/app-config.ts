@@ -20,9 +20,9 @@ export interface AppConfig {
 }
 
 export const APP_CONFIG_DEFAULTS: AppConfig = {
-  companyName: 'Bank of India',
-  pageTitle: 'Fraud Alert Voice Agent',
-  pageDescription: 'Verify suspicious transactions with our automated fraud specialist.',
+  companyName: 'FreshPick Groceries',
+  pageTitle: 'FreshPick Grocery Assistant',
+  pageDescription: 'Your friendly voice assistant for ordering groceries, managing your cart, and tracking orders.',
 
   supportsChatInput: true,
   supportsVideoInput: false,
@@ -30,10 +30,10 @@ export const APP_CONFIG_DEFAULTS: AppConfig = {
   isPreConnectBufferEnabled: true,
 
   logo: '/lk-logo.svg',
-  accent: '#F26522', // Bank of India Orange
+  accent: '#10b981', // Fresh Green
   logoDark: '/lk-logo-dark.svg',
-  accentDark: '#F26522', // Bank of India Orange
-  startButtonText: 'Connect to Fraud Dept',
+  accentDark: '#10b981', // Fresh Green
+  startButtonText: 'Start Shopping',
 
   // for LiveKit Cloud Sandbox
   sandboxId: undefined,

@@ -19,21 +19,21 @@ import livekit.plugins.murf as murf
 from livekit.plugins.turn_detector.multilingual import MultilingualModel
 
 try:
-    from day6_fraud_agent import FraudAlertAgent
+    from day7_grocery_agent import GroceryAgent
 except ImportError as e:
     with open("import_error.log", "w") as f:
-        f.write(f"Error importing FraudAlertAgent: {e}\n")
+        f.write(f"Error importing GroceryAgent: {e}\n")
     raise
 
 load_dotenv(".env.local")
-logger = logging.getLogger("fraud_agent")
+logger = logging.getLogger("grocery_agent")
 
 def prewarm(proc: JobProcess):
     proc.userdata["vad"] = silero.VAD.load()
 
 async def entrypoint(ctx: JobContext):
     ctx.log_context_fields = {"room": ctx.room.name}
-    logger.info(f"Starting Fraud Agent for room: {ctx.room.name}")
+    logger.info(f"Starting Grocery Agent for room: {ctx.room.name}")
 
     session = AgentSession(
         stt=deepgram.STT(
@@ -79,7 +79,8 @@ async def entrypoint(ctx: JobContext):
 
     ctx.add_shutdown_callback(log_usage)
 
-    agent = FraudAlertAgent()
+    agent = GroceryAgent()
+    agent.room = ctx.room
     
     await session.start(
         agent=agent,

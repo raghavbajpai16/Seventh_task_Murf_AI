@@ -1,0 +1,237 @@
+[
+    {
+        "id": "item_001",
+        "name": "Whole Wheat Bread",
+        "category": "Groceries",
+        "price": 2.50,
+        "tags": [
+            "vegan",
+            "bakery",
+            "bread"
+        ],
+        "unit": "loaf"
+    },
+    {
+        "id": "item_002",
+        "name": "Organic Peanut Butter",
+        "category": "Groceries",
+        "price": 4.99,
+        "tags": [
+            "vegan",
+            "gluten-free",
+            "spread"
+        ],
+        "unit": "jar"
+    },
+    {
+        "id": "item_003",
+        "name": "Strawberry Jam",
+        "category": "Groceries",
+        "price": 3.25,
+        "tags": [
+            "vegan",
+            "gluten-free",
+            "spread"
+        ],
+        "unit": "jar"
+    },
+    {
+        "id": "item_004",
+        "name": "Milk (2%)",
+        "category": "Groceries",
+        "price": 3.00,
+        "tags": [
+            "dairy",
+            "beverage"
+        ],
+        "unit": "gallon"
+    },
+    {
+        "id": "item_005",
+        "name": "Large Eggs",
+        "category": "Groceries",
+        "price": 2.75,
+        "tags": [
+            "dairy",
+            "protein"
+        ],
+        "unit": "dozen"
+    },
+    {
+        "id": "item_006",
+        "name": "Bananas",
+        "category": "Produce",
+        "price": 0.59,
+        "tags": [
+            "vegan",
+            "fruit",
+            "gluten-free"
+        ],
+        "unit": "lb"
+    },
+    {
+        "id": "item_007",
+        "name": "Red Apples",
+        "category": "Produce",
+        "price": 1.29,
+        "tags": [
+            "vegan",
+            "fruit",
+            "gluten-free"
+        ],
+        "unit": "lb"
+    },
+    {
+        "id": "item_008",
+        "name": "Spaghetti Pasta",
+        "category": "Groceries",
+        "price": 1.50,
+        "tags": [
+            "vegan",
+            "pasta",
+            "grain"
+        ],
+        "unit": "box"
+    },
+    {
+        "id": "item_009",
+        "name": "Marinara Sauce",
+        "category": "Groceries",
+        "price": 2.99,
+        "tags": [
+            "vegan",
+            "gluten-free",
+            "sauce"
+        ],
+        "unit": "jar"
+    },
+    {
+        "id": "item_010",
+        "name": "Ground Beef",
+        "category": "Meat",
+        "price": 5.99,
+        "tags": [
+            "meat",
+            "protein",
+            "gluten-free"
+        ],
+        "unit": "lb"
+    },
+    {
+        "id": "item_011",
+        "name": "Cheddar Cheese",
+        "category": "Dairy",
+        "price": 4.50,
+        "tags": [
+            "dairy",
+            "cheese",
+            "gluten-free"
+        ],
+        "unit": "block"
+    },
+    {
+        "id": "item_012",
+        "name": "Potato Chips",
+        "category": "Snacks",
+        "price": 3.50,
+        "tags": [
+            "snack",
+            "gluten-free"
+        ],
+        "unit": "bag"
+    },
+    {
+        "id": "item_013",
+        "name": "Chocolate Chip Cookies",
+        "category": "Snacks",
+        "price": 4.00,
+        "tags": [
+            "snack",
+            "bakery"
+        ],
+        "unit": "box"
+    },
+    {
+        "id": "item_014",
+        "name": "Frozen Pizza (Pepperoni)",
+        "category": "Prepared Food",
+        "price": 6.99,
+        "tags": [
+            "frozen",
+            "meal"
+        ],
+        "unit": "box"
+    },
+    {
+        "id": "item_015",
+        "name": "Vegetable Sandwich",
+        "category": "Prepared Food",
+        "price": 5.50,
+        "tags": [
+            "fresh",
+            "meal",
+            "vegetarian"
+        ],
+        "unit": "each"
+    },
+    {
+        "id": "item_016",
+        "name": "Orange Juice",
+        "category": "Beverages",
+        "price": 3.99,
+        "tags": [
+            "vegan",
+            "gluten-free",
+            "beverage"
+        ],
+        "unit": "bottle"
+    },
+    {
+        "id": "item_017",
+        "name": "Coffee Beans",
+        "category": "Beverages",
+        "price": 12.99,
+        "tags": [
+            "vegan",
+            "gluten-free",
+            "beverage"
+        ],
+        "unit": "bag"
+    },
+    {
+        "id": "item_018",
+        "name": "Almond Milk",
+        "category": "Dairy Alternatives",
+        "price": 3.50,
+        "tags": [
+            "vegan",
+            "gluten-free",
+            "dairy-free"
+        ],
+        "unit": "carton"
+    },
+    {
+        "id": "item_019",
+        "name": "Tofu",
+        "category": "Produce",
+        "price": 2.00,
+        "tags": [
+            "vegan",
+            "gluten-free",
+            "protein"
+        ],
+        "unit": "block"
+    },
+    {
+        "id": "item_020",
+        "name": "Basmati Rice",
+        "category": "Groceries",
+        "price": 4.99,
+        "tags": [
+            "vegan",
+            "gluten-free",
+            "grain"
+        ],
+        "unit": "bag"
+    }
+]
